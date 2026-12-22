@@ -48,7 +48,12 @@ class InterestCalculatorTest {
         double hourly = Math.pow(1 + d.doubleValue(), 1 / 24.0) - 1;
         BigDecimal byHours = BigDecimal.valueOf(Math.pow(1 + hourly, 24));
 
-        assertThat(byHours.subtract(BigDecimal.ONE.add(d)).abs()).isLessThan(new BigDecimal("1e-15"));
+        // double 연산 오차 수준(1e-12 미만)으로 일치
+        assertThat(byHours.subtract(BigDecimal.ONE.add(d)).abs()).isLessThan(new BigDecimal("1e-12"));
+
+        // 반면 d ÷ 24 로 24번 복리를 붙이면 하루치보다 눈에 띄게 커진다
+        BigDecimal naive = BigDecimal.valueOf(Math.pow(1 + d.doubleValue() / 24, 24));
+        assertThat(naive.subtract(BigDecimal.ONE.add(d))).isGreaterThan(new BigDecimal("1e-8"));
     }
 
     @Test
